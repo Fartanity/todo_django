@@ -1,0 +1,6 @@
+<h2>Donate with Stripe</h2>
+<form method="POST">
+  {% csrf_token %}
+  <input type="number" name="amount" placeholder="Enter amount (USD)" required>
+  <button type="submit">Pay with Stripe</button>
+</form>

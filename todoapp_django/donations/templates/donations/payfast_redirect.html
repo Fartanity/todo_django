@@ -1,0 +1,8 @@
+<body onload="document.forms['payfast_form'].submit()">
+  <p>Redirecting to PayFast...</p>
+  <form id="payfast_form" name="payfast_form" method="post" action="{{ payfast_url }}">
+    {% for key, value in data.items %}
+      <input type="hidden" name="{{ key }}" value="{{ value }}">
+    {% endfor %}
+  </form>
+</body>

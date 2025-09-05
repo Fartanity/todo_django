@@ -1,0 +1,6 @@
+<h2>Donate with PayFast</h2>
+<form method="POST">
+  {% csrf_token %}
+  <input type="number" name="amount" placeholder="Enter amount (ZAR)" required>
+  <button type="submit">Pay with PayFast</button>
+</form>

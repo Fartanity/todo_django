@@ -1,0 +1,29 @@
+<form id="donation-form" method="POST">
+  {% csrf_token %}
+  <input type="text" name="name" placeholder="Your Name" required>
+  <input type="email" name="email" placeholder="Your Email" required>
+  <input type="number" name="amount" placeholder="Donation Amount (USD)" required>
+  <button type="submit">Donate with Stripe</button>
+</form>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+  const stripe = Stripe("{{ STRIPE_PUBLISHABLE_KEY }}");
+  const form = document.getElementById("donation-form");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const formData = new FormData(form);
+
+    const response = await fetch("{% url 'create_checkout_session' %}", {
+      method: "POST",
+      headers: { "X-CSRFToken": formData.get("csrfmiddlewaretoken") },
+      body: formData,
+    });
+
+    const data = await response.json();
+    if (data.id) {
+      stripe.redirectToCheckout({ sessionId: data.id });
+    }
+  });
+</script>

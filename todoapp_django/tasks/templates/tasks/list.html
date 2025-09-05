@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ToDo App</title>
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #160202;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+
+        input[type="submit"] {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .task {
+            border-bottom: 1px solid #ddd;
+            padding: 15px 0;
+        }
+
+        .task.completed p {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .field-label {
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        /* Donation section */
+        .donation-buttons {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .donation-buttons a {
+            display: inline-block;
+            margin: 10px;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .stripe-btn {
+            background-color: #6772e5;
+        }
+
+        .payfast-btn {
+            background-color: #ff6600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>📝 ToDo Task Manager</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div>
+                <div class="field-label">Title</div>
+                {{ form.title }}
+            </div>
+
+            <div>
+                <div class="field-label">Description</div>
+                {{ form.description }}
+            </div>
+
+            <div>
+                <div class="field-label">Importance</div>
+                {{ form.importance }}
+            </div>
+
+            <div>
+                <div class="field-label">Completed</div>
+                {{ form.completed }}
+            </div>
+
+            <input type="submit" value="➕ Add Task">
+        </form>
+
+        <!-- Donation Buttons -->
+        <div class="donation-buttons">
+            <h3>💝 Support Us with a Donation</h3>
+            <a href="{% url 'stripe-donation' %}" class="stripe-btn">Donate with Stripe</a>
+            <a href="{% url 'payfast-donation' %}" class="payfast-btn">Donate with PayFast</a>
+        </div>
+
+        {% for task in tasks %}
+        <div style="margin-bottom: 10px; padding: 10px; border: 1px solid #ccc;">
+            <p>
+            <strong>{{ task.title }}</strong> - 
+            {% if task.completed %}
+                ✅ Completed
+                <a href="{% url 'toggle-completed' task.id %}" style="color: red;">------Mark as Incomplete</a>
+            {% else %}
+                ❌ Not Completed
+                <a href="{% url 'toggle-completed' task.id %}" style="color: green;">Mark as Complete</a>
+            {% endif %}
+            </p>
+            {% if task.description %}<p><em>{{ task.description }}</em></p>{% endif %}
+            {% if task.importance %}<p>Priority: {{ task.importance }}</p>{% endif %}
+        </div>
+        {% empty %}
+        <p>No tasks found.</p>
+        {% endfor %}
+    </div>
+</body>
+</html>
