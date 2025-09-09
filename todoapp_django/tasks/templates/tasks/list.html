@@ -5,7 +5,7 @@
     <title>ToDo App</title>
     <style>
         body {
-            font-family: Arial;
+            font-family: Arial, sans-serif;
             background-color: #160202;
             margin: 0;
             padding: 0;
@@ -22,8 +22,20 @@
 
         h2 {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
             color: #333;
+        }
+
+        .auth-links {
+            text-align: right;
+            margin-bottom: 20px;
+        }
+
+        .auth-links a {
+            margin-left: 10px;
+            text-decoration: none;
+            color: #007bff;
+            font-weight: bold;
         }
 
         form {
@@ -31,20 +43,6 @@
             flex-direction: column;
             gap: 10px;
             margin-bottom: 30px;
-        }
-
-        input[type="text"],
-        textarea,
-        select {
-            padding: 10px;
-            font-size: 16px;
-            border-radius: 5px;
-            border: 1px solid #ccc;
-        }
-
-        input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
         }
 
         input[type="submit"] {
@@ -55,6 +53,10 @@
             font-size: 16px;
             border-radius: 5px;
             cursor: pointer;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #0056b3;
         }
 
         .task {
@@ -99,34 +101,43 @@
     </style>
 </head>
 <body>
+    <!-- ✅ Messages moved inside body -->
+    {% if messages %}
+      <ul>
+        {% for message in messages %}
+          <li style="color:green">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
     <div class="container">
+
+        <!-- Auth Section -->
+        <div class="auth-links">
+            {% if user.is_authenticated %}
+                👋 Hi, {{ user.username }} |
+                <a href="{% url 'logout' %}">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}">Register</a>
+            {% endif %}
+        </div>
+
         <h2>📝 ToDo Task Manager</h2>
 
+        {% if user.is_authenticated %}
+        <!-- Task Form -->
         <form method="POST">
             {% csrf_token %}
-            
-            <div>
-                <div class="field-label">Title</div>
-                {{ form.title }}
-            </div>
-
-            <div>
-                <div class="field-label">Description</div>
-                {{ form.description }}
-            </div>
-
-            <div>
-                <div class="field-label">Importance</div>
-                {{ form.importance }}
-            </div>
-
-            <div>
-                <div class="field-label">Completed</div>
-                {{ form.completed }}
-            </div>
-
+            {{ form.as_p }}
             <input type="submit" value="➕ Add Task">
         </form>
+        {% else %}
+        <p style="text-align:center; color: #555;">
+            Please <a href="{% url 'login' %}">Login</a> or 
+            <a href="{% url 'register' %}">Register</a> to manage your tasks.
+        </p>
+        {% endif %}
 
         <!-- Donation Buttons -->
         <div class="donation-buttons">
@@ -135,24 +146,27 @@
             <a href="{% url 'payfast-donation' %}" class="payfast-btn">Donate with PayFast</a>
         </div>
 
-        {% for task in tasks %}
-        <div style="margin-bottom: 10px; padding: 10px; border: 1px solid #ccc;">
-            <p>
-            <strong>{{ task.title }}</strong> - 
-            {% if task.completed %}
-                ✅ Completed
-                <a href="{% url 'toggle-completed' task.id %}" style="color: red;">------Mark as Incomplete</a>
-            {% else %}
-                ❌ Not Completed
-                <a href="{% url 'toggle-completed' task.id %}" style="color: green;">Mark as Complete</a>
-            {% endif %}
-            </p>
-            {% if task.description %}<p><em>{{ task.description }}</em></p>{% endif %}
-            {% if task.importance %}<p>Priority: {{ task.importance }}</p>{% endif %}
-        </div>
-        {% empty %}
-        <p>No tasks found.</p>
-        {% endfor %}
+        <!-- Task List -->
+        {% if user.is_authenticated %}
+            {% for task in tasks %}
+            <div class="task {% if task.completed %}completed{% endif %}">
+                <p>
+                    <strong>{{ task.title }}</strong> - 
+                    {% if task.completed %}
+                        ✅ Completed
+                        <a href="{% url 'toggle-completed' task.id %}" style="color: red;">Mark as Incomplete</a>
+                    {% else %}
+                        ❌ Not Completed
+                        <a href="{% url 'toggle-completed' task.id %}" style="color: green;">Mark as Complete</a>
+                    {% endif %}
+                </p>
+                {% if task.description %}<p><em>{{ task.description }}</em></p>{% endif %}
+                {% if task.importance %}<p>Priority: {{ task.importance }}</p>{% endif %}
+            </div>
+            {% empty %}
+            <p>No tasks found.</p>
+            {% endfor %}
+        {% endif %}
     </div>
 </body>
 </html>

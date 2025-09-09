@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Register</title>
+  <style>
+    body{font-family:Arial;background:#160202;margin:0;padding:0}
+    .container{max-width:400px;margin:80px auto;padding:30px;background:#fff;border-radius:8px}
+    input{padding:12px;border-radius:5px;border:1px solid #ccc;width:100%}
+    input[type=submit]{background:#28a745;color:#fff;border:none;padding:12px;border-radius:5px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📝 Register</h2>
+    {% if messages %}
+      <ul>
+        {% for message in messages %}
+          <li style="color:green">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <input type="submit" value="Register">
+    </form>
+    <p>Already have an account? <a href="{% url 'login' %}">Login</a></p>
+  </div>
+</body>
+</html>

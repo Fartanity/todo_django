@@ -138,3 +138,8 @@ PAYFAST_RETURN_URL = "http://localhost:8000/donations/success/"
 PAYFAST_CANCEL_URL = "http://localhost:8000/donations/cancel/"
 PAYFAST_NOTIFY_URL = "http://localhost:8000/donations/notify/"
 PAYFAST_TEST_MODE = True
+
+
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/login/'
